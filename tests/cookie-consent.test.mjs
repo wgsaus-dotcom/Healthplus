@@ -14,7 +14,7 @@ function page(stored, hostname='healthplusint.com.au', brokenStorage=false, {pat
  const window={navigation:{addEventListener:(n,f)=>events[n]=f},addEventListener:(n,f)=>events[n]=f};
  const location={hostname,origin:'https://'+hostname,pathname,search,hash,reload:()=>reloads++};
  const localStorage={getItem:()=>{if(brokenStorage) throw Error();return value},setItem:(k,v)=>{if(brokenStorage)throw Error();value=v}};
- const ctx=vm.createContext({window,document,location,localStorage,URL});vm.runInContext(source,ctx);
+ const ctx=vm.createContext({window,document,location,localStorage,URL,URLSearchParams});vm.runInContext(source,ctx);
  return {window,location,inserted,nodes,deletes,events,checkbox,replayBox,get value(){return value}, get reloads(){return reloads},rerun:()=>vm.runInContext(source,ctx),setValue:v=>value=v};
 }
 const stored=(analytics,time=Date.now())=>JSON.stringify({version:1,analytics,time});
@@ -117,4 +117,46 @@ test('hashchange fallback clears queued consent and reloads without toggling pre
  assert.equal(p.inserted.find(t=>t.src===clarityURL).removed,true);
  assert.equal(p.reloads,1);
  assert.equal(JSON.parse(p.value).replay,true);
+});
+
+
+test('legacy analytics opt-ins see updated consent without enabling replay',()=>{
+ const p=page(stored(true));
+ assert.equal(p.nodes[0].hidden,false);
+ assert.equal(hasClarity(p),false);
+ p.window.HPIConsent.save(true,true);
+ assert.equal(p.nodes[0].hidden,true);
+ assert.equal(hasClarity(p),true);
+ assert.equal(page(p.value).nodes[0].hidden,true);
+});
+test('essentials and explicit replay refusals are not prompted again',()=>{
+ assert.equal(page(stored(false)).nodes[0].hidden,true);
+ const p=page();p.window.HPIConsent.save(true,false);
+ const returning=page(p.value);
+ assert.equal(returning.nodes[0].hidden,true);
+ assert.equal(hasClarity(returning),false);
+});
+test('consented campaign landings and campaign referrers can record',()=>{
+ for (const search of ['?utm_source=facebook&utm_campaign=aged-care','?gclid=abc_123-456','?fbclid=abc123','?msclkid=123']) {
+  assert.equal(hasClarity(page(JSON.stringify(replayChoice),'healthplusint.com.au',false,{search})),true,search);
+  assert.equal(hasClarity(page(JSON.stringify(replayChoice),'healthplusint.com.au',false,{referrer:'https://healthplusint.com.au/'+search})),true);
+  assert.equal(hasClarity(page(null,'healthplusint.com.au',false,{search})),false);
+ }
+});
+test('campaign keys never bypass personal parameters, forms or excluded pages',()=>{
+ for (const opts of [
+  {search:'?utm_source=facebook&email=someone'},
+  {search:'?utm_source=someone%40example.com'},
+  {search:'?redirect=https%3A%2F%2Fexample.com'},
+  {search:'?utm_source=facebook',hasForm:true},
+  {search:'?utm_source=facebook',pathname:'/work-with-us'}
+ ]) assert.equal(hasClarity(page(JSON.stringify(replayChoice),'healthplusint.com.au',false,opts)),false);
+});
+
+test('additional public information pages record only after replay consent',()=>{
+ for (const pathname of ['/faq','/healthcare-staffing-orange-nsw','/ahpra-registration-support','/blog','/blog/aged-care-staffing-checklist-nsw']) {
+  assert.equal(hasClarity(page(JSON.stringify(replayChoice),'healthplusint.com.au',false,{pathname})),true);
+  assert.equal(hasClarity(page(null,'healthplusint.com.au',false,{pathname})),false);
+  assert.equal(hasClarity(page(JSON.stringify(replayChoice),'healthplusint.com.au',false,{pathname,hasForm:true})),false);
+ }
 });

@@ -5,7 +5,11 @@
   var ID = 'G-EZVR5R6CX8';
   var production = ['healthplusint.com.au', 'www.healthplusint.com.au'].includes(location.hostname);
   var CLARITY_ID = 'zk2c9x902o';
-  var replayPages = ['/', '/about', '/roles', '/why-hpi', '/aged-care-workforce-nsw', '/regional-nsw-healthcare-workforce'];
+  var replayPages = ['/', '/about', '/roles', '/why-hpi', '/aged-care-workforce-nsw', '/regional-nsw-healthcare-workforce',
+    '/healthcare-staffing-orange-nsw', '/faq', '/ahpra-registration-support', '/blog',
+    '/blog/life-in-rural-australia-healthcare-workers', '/blog/nursing-registration-australia-overseas-nurses',
+    '/blog/regional-healthcare-first-shift-onboarding', '/blog/first-regional-nursing-job-checklist',
+    '/blog/regional-healthcare-staffing-brief-nsw', '/blog/aged-care-staffing-checklist-nsw'];
   var loaded = false, replayLoaded = false, replaySuspended = false, replayReloading = false, replayTag, choice = readChoice(), banner, dialog;
   function readChoice() {
     try {
@@ -13,10 +17,15 @@
       if (value && value.version === 1 && typeof value.analytics === 'boolean' &&
           typeof value.time === 'number' && value.time <= Date.now() && Date.now() - value.time < MAX_AGE) {
         // Existing analytics consent did not include replays.
-        return { version: 1, analytics: value.analytics, replay: value.replay === true, time: value.time };
+        return { version: 1, analytics: value.analytics, replay: value.replay === true, replayDecided: typeof value.replay === 'boolean', time: value.time };
       }
     } catch (_) {}
     return null;
+  }
+  function needsChoice() {
+    // Ask only legacy analytics opt-ins; keep explicit replay refusals and
+    // essentials-only choices respected without asking again.
+    return !choice || (choice.analytics && choice.replayDecided === false);
   }
   function clearCookies(pattern) {
     document.cookie.split(';').forEach(function (item) {
@@ -60,14 +69,24 @@
     };
     document.head.appendChild(metricool);
   }
+  function hasUnsafeQuery(search) {
+    // Permit known campaign keys only; personal fields and arbitrary query
+    // parameters must never reach session replay.
+    var params = new URLSearchParams(search);
+    for (var entry of params) {
+      if (!/^(utm_source|utm_medium|utm_campaign|utm_id|utm_content|utm_term|gclid|dclid|gbraid|wbraid|fbclid|msclkid)$/.test(entry[0]) ||
+          !/^[a-zA-Z0-9_.~ -]{1,512}$/.test(entry[1])) return true;
+    }
+    return false;
+  }
   function allowsReplay() {
     var path = location.pathname.replace(/\/$/, '') || '/';
-    if (!production || !replayPages.includes(path) || location.search || location.hash ||
+    if (!production || !replayPages.includes(path) || hasUnsafeQuery(location.search) || location.hash ||
         document.querySelector('form, input[type="file"], [contenteditable="true"]')) return false;
     try {
       if (document.referrer) {
         var source = new URL(document.referrer);
-        if (source.search || source.hash) return false;
+        if (hasUnsafeQuery(source.search) || source.hash) return false;
         if (source.origin === location.origin &&
             !replayPages.includes(source.pathname.replace(/\/$/, '') || '/')) return false;
       }
@@ -142,7 +161,7 @@
     startReplay();
   }
   function save(analytics, replay) {
-    choice = { version: 1, analytics: !!analytics, replay: !!replay, time: Date.now() };
+    choice = { version: 1, analytics: !!analytics, replay: !!replay, replayDecided: true, time: Date.now() };
     try { localStorage.setItem(KEY, JSON.stringify(choice)); } catch (_) {}
     if (banner) banner.hidden = true;
     if (dialog && dialog.open) dialog.close();
@@ -159,7 +178,7 @@
     banner = document.createElement('section');
     banner.className = 'hpi-cookie-banner';
     banner.setAttribute('aria-label', 'Cookie choices');
-    banner.hidden = !!choice;
+    banner.hidden = !needsChoice();
     banner.innerHTML = '<div><strong>Your privacy, your choice</strong><p>We use essential cookies to keep this site working. Accept all to allow visitor analytics and Microsoft Clarity session replays on selected public pages. <a href="/privacy#cookies">Cookie information</a></p></div><div class="hpi-cookie-actions"><button type="button" data-choice="accept">Accept all</button><button type="button" data-choice="reject">Essentials only</button></div>';
     dialog = document.createElement('dialog');
     dialog.className = 'hpi-cookie-dialog';
@@ -182,7 +201,7 @@
   }
   function refreshChoice() {
     choice = readChoice();
-    if (banner) banner.hidden = !!choice;
+    if (banner) banner.hidden = !needsChoice();
     if (dialog) applyChoice();
   }
   window.addEventListener('storage', function (event) {
