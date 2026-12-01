@@ -1,48 +1,28 @@
 name: Deploy HPI Website
 on:
   push:
-    branches:
-      - migration/chatgpt-sites-cloudflare
-    paths:
-      - .github/workflows/deploy-hpi-website.yml
+    branches: [migration/chatgpt-sites-cloudflare]
+    paths: [.github/workflows/deploy-hpi-website.yml]
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: hpi-website-production
-  cancel-in-progress: false
 jobs:
-  deploy:
+  verify-target:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - name: Install locked dependencies
-        run: npm ci
-      - name: Build and check website
-        run: npm test
-      - name: Verify live deployment target
+      - name: Read website hosting configuration
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_WORKER_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
           node --input-type=module <<'JS'
-          const token=process.env.CLOUDFLARE_API_TOKEN;
-          async function api(path){const r=await fetch("https://api.cloudflare.com/client/v4"+path,{headers:{Authorization:"Bearer "+token}});const j=await r.json();if(!j.success)throw Error(path+": "+JSON.stringify(j.errors));return j.result;}
-          let accounts=[{id:process.env.CLOUDFLARE_ACCOUNT_ID,name:"configured"}];
-          try{const available=await api("/accounts");accounts=[...accounts,...available.filter(a=>!accounts.some(b=>a.id===b.id))];}catch(e){console.log("Account enumeration unavailable; checking configured account.");}
-          for(const account of accounts){
-            try{const domains=await api("/accounts/"+account.id+"/workers/domains");const match=domains.filter(d=>["healthplusint.com.au","www.healthplusint.com.au"].includes(d.hostname));console.log(JSON.stringify({account:account.name,websiteDomains:match}));if(match.length){const target=match.find(d=>d.hostname==="healthplusint.com.au")||match[0];const settings=await api("/accounts/"+account.id+"/workers/scripts/"+target.service+"/settings");console.log(JSON.stringify({worker:target.service,bindings:settings.bindings?.map(b=>({name:b.name,type:b.type,id:b.id,bucket_name:b.bucket_name,service:b.service,entrypoint:b.entrypoint})),compatibility_date:settings.compatibility_date}));}}
-            catch(e){console.log(String(e));}
+          const token=process.env.CLOUDFLARE_API_TOKEN, account=process.env.CLOUDFLARE_ACCOUNT_ID;
+          async function api(path){const r=await fetch("https://api.cloudflare.com/client/v4"+path,{headers:{Authorization:"Bearer "+token}});const j=await r.json();if(!j.success)throw Error(JSON.stringify(j.errors));return j.result;}
+          for(const [label,path] of [["worker","/accounts/"+account+"/workers/scripts/hpi-website/settings"],["scripts","/accounts/"+account+"/workers/scripts"],["pages","/accounts/"+account+"/pages/projects"],["zone","/zones?name=healthplusint.com.au"]]){
+            try{const result=await api(path);if(label==="worker")console.log(JSON.stringify({label,bindings:result.bindings?.map(b=>({name:b.name,type:b.type,id:b.id,bucket_name:b.bucket_name,service:b.service,entrypoint:b.entrypoint}))}));
+              if(label==="scripts")console.log(JSON.stringify({label,names:result.map(x=>x.id)}));
+              if(label==="pages")console.log(JSON.stringify({label,projects:result.map(x=>({name:x.name,domains:x.domains,production_branch:x.production_branch}))}));
+              if(label==="zone")for(const z of result){console.log(JSON.stringify({label,name:z.name,accountName:z.account?.name}));console.log(JSON.stringify({routes:await api("/zones/"+z.id+"/workers/routes")}));}
+            }catch(e){console.log(label+": "+String(e));}
           }
-          throw Error("Read-only target verification complete; deployment paused until target is reviewed.");
           JS
-      - name: Deploy existing production Worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_WORKER_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-        run: npx wrangler deploy --config dist/server/wrangler.json --keep-vars
