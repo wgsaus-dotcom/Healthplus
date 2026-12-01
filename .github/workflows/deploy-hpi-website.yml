@@ -12,12 +12,13 @@ jobs:
     steps:
       - name: Read website hosting configuration
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_WORKER_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PAGES_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
           node --input-type=module <<'JS'
           const token=process.env.CLOUDFLARE_API_TOKEN, account=process.env.CLOUDFLARE_ACCOUNT_ID;
           async function api(path){const r=await fetch("https://api.cloudflare.com/client/v4"+path,{headers:{Authorization:"Bearer "+token}});const j=await r.json();if(!j.success)throw Error(JSON.stringify(j.errors));return j.result;}
+          try{const accounts=await api("/accounts");console.log(JSON.stringify({accounts:accounts.map(x=>({id:x.id,name:x.name}))}));}catch(e){console.log(String(e));}
           for(const [label,path] of [["worker","/accounts/"+account+"/workers/scripts/hpi-website/settings"],["scripts","/accounts/"+account+"/workers/scripts"],["pages","/accounts/"+account+"/pages/projects"],["zone","/zones?name=healthplusint.com.au"]]){
             try{const result=await api(path);if(label==="worker")console.log(JSON.stringify({label,bindings:result.bindings?.map(b=>({name:b.name,type:b.type,id:b.id,bucket_name:b.bucket_name,service:b.service,entrypoint:b.entrypoint}))}));
               if(label==="scripts")console.log(JSON.stringify({label,names:result.map(x=>x.id)}));
