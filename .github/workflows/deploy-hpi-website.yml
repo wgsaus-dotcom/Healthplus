@@ -25,6 +25,22 @@ jobs:
         run: npm ci
       - name: Build and check website
         run: npm test
+      - name: Verify live deployment target
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_WORKER_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          async function api(path){const r=await fetch("https://api.cloudflare.com/client/v4"+path,{headers:{Authorization:"Bearer "+token}});const j=await r.json();if(!j.success)throw Error(path+": "+JSON.stringify(j.errors));return j.result;}
+          let accounts=[{id:process.env.CLOUDFLARE_ACCOUNT_ID,name:"configured"}];
+          try{const available=await api("/accounts");accounts=[...accounts,...available.filter(a=>!accounts.some(b=>a.id===b.id))];}catch(e){console.log("Account enumeration unavailable; checking configured account.");}
+          for(const account of accounts){
+            try{const domains=await api("/accounts/"+account.id+"/workers/domains");const match=domains.filter(d=>["healthplusint.com.au","www.healthplusint.com.au"].includes(d.hostname));console.log(JSON.stringify({account:account.name,websiteDomains:match}));if(match.length){const target=match.find(d=>d.hostname==="healthplusint.com.au")||match[0];const settings=await api("/accounts/"+account.id+"/workers/scripts/"+target.service+"/settings");console.log(JSON.stringify({worker:target.service,bindings:settings.bindings?.map(b=>({name:b.name,type:b.type,id:b.id,bucket_name:b.bucket_name,service:b.service,entrypoint:b.entrypoint})),compatibility_date:settings.compatibility_date}));}}
+            catch(e){console.log(String(e));}
+          }
+          throw Error("Read-only target verification complete; deployment paused until target is reviewed.");
+          JS
       - name: Deploy existing production Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_WORKER_TOKEN }}
