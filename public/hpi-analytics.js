@@ -36,6 +36,14 @@
       });
     });
   }
+  window.addEventListener('hpi:employer-request-confirmed', function () {
+    var current = readChoice();
+    if (!production || !loaded || !choice || !choice.analytics || !current || !current.analytics ||
+        !/^\/employers\/?$/.test(location.pathname) || typeof window.gtag !== 'function') return;
+    try {
+      window.gtag('event', 'employer_request_confirmed', { send_to: ID });
+    } catch (_) { /* Tracking must not affect the enquiry. */ }
+  });
   function startAnalytics() {
     if (!production || loaded || !choice || !choice.analytics) return;
     loaded = true;

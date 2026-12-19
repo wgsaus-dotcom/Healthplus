@@ -89,6 +89,7 @@ export default function EmployerRequestForm({ initialRole = "" }: { initialRole?
       }
 
       setState({ status: "success", reference: result.reference });
+      window.dispatchEvent(new Event("hpi:employer-request-confirmed"));
       formRef.current?.reset();
       setSelectedRoles(roleValue(initialRole) ? [roleValue(initialRole)] : []);
     } catch (error) {
