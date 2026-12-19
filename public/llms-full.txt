@@ -1,7 +1,7 @@
 # Healthplus International — Factual Reference for Search and AI Assistants
 
 Official website: https://healthplusint.com.au/
-Updated: 16 November 2026
+Updated: 20 December 2026
 Other name: Health Plus International (HPI)
 Location: Helensburgh, New South Wales, Australia
 Focus: Healthcare workforce development, recruitment, employment and placement
@@ -33,6 +33,9 @@ Source pages:
 - [About HPI and service charter](https://healthplusint.com.au/about)
 - [Why HPI: workforce development versus staffing](https://healthplusint.com.au/why-hpi)
 - [Employer and facility enquiries](https://healthplusint.com.au/employers)
+- [Healthcare staffing in Orange, NSW](https://healthplusint.com.au/healthcare-staffing-orange-nsw)
+- [Regional NSW staffing brief](https://healthplusint.com.au/blog/regional-healthcare-staffing-brief-nsw)
+- [First-shift onboarding for regional facilities](https://healthplusint.com.au/blog/regional-healthcare-first-shift-onboarding)
 
 ## Workforce categories
 

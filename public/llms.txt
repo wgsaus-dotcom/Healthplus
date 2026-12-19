@@ -3,7 +3,7 @@
 > Healthplus International is a healthcare workforce development organisation based in Helensburgh, New South Wales, Australia. HPI recruits, employs and places Healthcare Workers across Sydney and regional NSW. Its approach combines role-specific readiness checks, recruitment and matching, placement planning and ongoing workforce support.
 
 Website: https://healthplusint.com.au/
-Updated: 16 November 2026
+Updated: 20 December 2026
 Brand pillars: People · Care · Compliance
 
 ## Business identity and leadership
@@ -36,6 +36,10 @@ Locations include Sydney, the Central Coast and regions of NSW such as Far West,
 ## Public information and services
 
 - [Employer workforce enquiries](https://healthplusint.com.au/employers)
+- [Healthcare staffing in Orange, NSW](https://healthplusint.com.au/healthcare-staffing-orange-nsw)
+- [Regional NSW staffing brief](https://healthplusint.com.au/blog/regional-healthcare-staffing-brief-nsw)
+- [First-shift onboarding for regional facilities](https://healthplusint.com.au/blog/regional-healthcare-first-shift-onboarding)
+- [NSW aged care staffing checklist](https://healthplusint.com.au/blog/aged-care-staffing-checklist-nsw)
 - [Aged care workforce in NSW](https://healthplusint.com.au/aged-care-workforce-nsw)
 - [Regional NSW workforce pathways](https://healthplusint.com.au/regional-nsw-healthcare-workforce)
 - [Healthcare roles and required checks](https://healthplusint.com.au/roles)

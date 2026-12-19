@@ -1,6 +1,8 @@
 export const posts = [
 {
   "slug": "regional-healthcare-staffing-brief-nsw",
+    "modified": "2026-12-20",
+    "modifiedLabel": "20 December 2026",
   "title": "What to put in a regional NSW healthcare staffing brief",
   "seoTitle": "Regional NSW Healthcare Staffing Brief",
   "category": "Employer guides",
@@ -91,6 +93,8 @@ export const posts = [
 },
   {
     "slug": "aged-care-staffing-checklist-nsw",
+    "modified": "2026-12-20",
+    "modifiedLabel": "20 December 2026",
     "title": "Aged care staffing in NSW: a practical employer checklist",
     "seoTitle": "Aged Care Staffing Checklist NSW",
     "category": "Employer guides",
