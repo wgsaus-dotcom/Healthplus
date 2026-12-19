@@ -12,8 +12,8 @@ export const seoPages: Record<string, { label: string; title: string; descriptio
   },
   "/employers": {
     "label": "Employers",
-    "title": "Healthcare Recruitment & Staffing NSW",
-    "description": "Request nurses, aged care workers, support workers or selected allied health staff in Sydney and regional NSW. We’ll contact you within one business day."
+    "title": "Healthcare Staffing & Nursing Recruitment NSW",
+    "description": "Request nurses, Support Workers or allied health staff for Sydney and regional NSW. Share your roster needs and HPI will respond within one business day."
   },
   "/work-with-us": {
     "label": "Healthcare Workers",
@@ -52,8 +52,8 @@ export const seoPages: Record<string, { label: string; title: string; descriptio
   },
   "/aged-care-workforce-nsw": {
     label: "Aged Care Workforce",
-    title: "Aged Care Workforce Providers NSW",
-    description: "Request nurses and aged care workers for NSW aged care facilities. HPI recruits, employs and places workers, with role-specific checks and rostering support."
+    title: "Aged Care Staffing NSW | Nurses & Care Workers",
+    description: "Request RNs, ENs, AINs and Aged Care Workers for residential facilities in Sydney and regional NSW. Discuss leave cover, recurring shifts and site induction."
   },
   "/healthcare-staffing-orange-nsw": {
     label: "Orange NSW",
@@ -72,7 +72,7 @@ export const seoPages: Record<string, { label: string; title: string; descriptio
 export const pageLastModified: Record<string, string> = {
   "/healthcare-staffing-orange-nsw": "2026-11-28",
   "/": "2026-11-27",
-  "/employers": "2026-11-28",
+  "/employers": "2026-12-20",
   "/work-with-us": "2026-11-27",
   "/roles": "2026-11-27",
   "/about": "2026-11-27",
@@ -80,7 +80,7 @@ export const pageLastModified: Record<string, string> = {
   "/faq": "2026-11-27",
   "/ahpra-registration-support": "2026-11-27",
   "/regional-nsw-healthcare-workforce": "2026-11-28",
-  "/aged-care-workforce-nsw": "2026-11-28",
+  "/aged-care-workforce-nsw": "2026-12-20",
   "/blog": "2026-11-27",
   "/blog/regional-healthcare-staffing-brief-nsw": "2026-11-27",
   "/blog/regional-healthcare-first-shift-onboarding": "2026-11-27",

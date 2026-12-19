@@ -57,8 +57,8 @@ test('regional SEO follows Healthcare Workers hierarchy and uses the regional so
 
 test('worker metadata explains resume-first recruitment while visible sponsorship stays conditional', async()=>{
  const employers=await(await fetchPage('/employers')).text();
- assert.match(employers,/<title>Healthcare Recruitment &amp; Staffing NSW/);
- assert.match(employers,/<h1>Healthcare Recruitment for Sydney and Regional NSW<\/h1>/);
+ assert.match(employers,/<title>Healthcare Staffing &amp; Nursing Recruitment NSW/);
+ assert.match(employers,/<h1>Healthcare Staffing for NSW Employers<\/h1>/);
  const workers=await(await fetchPage('/work-with-us')).text();
  const description=workers.match(/<meta name="description" content="([^"]*)"/)?.[1];
  assert.match(description,/Upload your résumé/);
@@ -267,7 +267,8 @@ test('alternate Worker host remains excluded while canonical public pages stay i
 test('aged care page has matching FAQ, service, employer hierarchy and working conversion links',async()=>{
  const html=await(await fetchPage('/aged-care-workforce-nsw')).text();
  const data=schemas(html);
- assert.match(html,/<title>Aged Care Workforce Providers NSW \| Healthplus<\/title>/);
+ assert.match(html,/<h1>Aged Care Staffing for NSW Facilities<\/h1>/);
+ assert.match(html,/<title>Aged Care Staffing NSW \| Nurses &amp; Care Workers \| Healthplus<\/title>/);
  assert.ok(data.some(d=>d['@id']==='https://healthplusint.com.au/aged-care-workforce-nsw#service'));
  const breadcrumb=data.find(d=>d['@type']==='BreadcrumbList');
  assert.deepEqual(breadcrumb.itemListElement.map(i=>i.item),['https://healthplusint.com.au/','https://healthplusint.com.au/employers','https://healthplusint.com.au/aged-care-workforce-nsw']);

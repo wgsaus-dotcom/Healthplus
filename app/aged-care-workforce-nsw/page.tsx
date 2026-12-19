@@ -32,9 +32,9 @@ export default function AgedCareWorkforcePage() {
     <nav className="aged-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><a href="/employers">Employers</a><span aria-hidden="true"> / </span><span aria-current="page">Aged Care Workforce</span></nav>
     <header className="aged-hero">
       <div><p className="aged-eyebrow">FACILITY PARTNERSHIPS · SYDNEY &amp; REGIONAL NSW</p>
-        <h1>Aged Care Workforce Providers in NSW</h1>
-        <p className="aged-lead">The right people. Clear checks. A considered start.</p>
-        <p>Healthplus International recruits, employs and places Registered Nurses, Enrolled Nurses, Assistants in Nursing and Aged Care Workers for aged care facilities across Sydney and regional NSW. Plan for roster gaps, leave coverage and continuity of resident care with role-specific readiness and placement support.</p>
+        <h1>Aged Care Staffing for NSW Facilities</h1>
+        <p className="aged-lead">Plan cover for leave, recurring shifts and roster gaps.</p>
+        <p>Healthplus International recruits, employs and places Registered Nurses, Enrolled Nurses, Assistants in Nursing and Aged Care Workers for aged care facilities across Sydney and regional NSW.</p>
         <div className="inner-actions"><a className="hpi-action" href="/employers#request">Request a Staffing Proposal</a><a className="inner-link" href="tel:+61411459755">Speak to Our Team</a></div>
         <p className="aged-response">Acknowledgement and initial contact within one business day.</p>
       </div>
@@ -42,8 +42,9 @@ export default function AgedCareWorkforcePage() {
     </header>
     <ul className="aged-trust" aria-label="Our workforce approach"><li>Registration checks for nurses</li><li>Role-specific screening</li><li>Planned onboarding</li><li>Early-placement follow-up</li></ul>
 
-    <section className="inner-block aged-intro" aria-labelledby="aged-roster"><div><p className="aged-eyebrow">WORKFORCE PLANNING</p><h2 id="aged-roster">Support your roster and care delivery</h2></div><div>
-      <p>Start with the care your residents need and the shifts your team needs to cover. We discuss the clinical mix, roster, experience and practical requirements before matching Healthcare Workers.</p>
+    <section className="inner-block aged-intro" aria-labelledby="aged-roster"><div><p className="aged-eyebrow">WORKFORCE PLANNING</p><h2 id="aged-roster">What to include in your staffing request</h2></div><div>
+      <p>For example, if you need an RN for four weekend night shifts, include the suburb, shift dates, handover times and any clinical lead duties. Tell us if you prefer the same nurse across all four shifts so we can check availability.</p>
+      <p>For personal care shifts, specify the experience your team needs, such as dementia care or assistance with transfers. Leave resident names and health records out of the enquiry.</p>
       <p>RN, EN and AIN or personal care staffing can support your care-minute planning. Residential providers retain responsibility for their home’s targets, applicable 24/7 RN obligations, reporting and clinical governance.</p>
       <a className="inner-link" href="https://www.agedcarequality.gov.au/providers/workforce-obligations/247-registered-nurse-and-care-minutes-obligations" target="_blank" rel="noopener noreferrer">Read the Commission’s workforce obligations guidance</a>
     </div></section>
