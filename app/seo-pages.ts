@@ -79,7 +79,7 @@ export const pageLastModified: Record<string, string> = {
   "/why-hpi": "2026-11-13",
   "/faq": "2026-11-27",
   "/ahpra-registration-support": "2026-11-27",
-  "/regional-nsw-healthcare-workforce": "2026-11-28",
+  "/regional-nsw-healthcare-workforce": "2026-12-20",
   "/aged-care-workforce-nsw": "2026-12-20",
   "/blog": "2026-11-27",
   "/blog/regional-healthcare-staffing-brief-nsw": "2026-12-20",
