@@ -10,7 +10,7 @@ export const metadata = pageMetadata("/about");
 export default function AboutPage() {
   return <main className="hpi-inner"><PageSeo path="/about" />
     <PageIntro title="About HPI" />
-    <p className="about-updated">Last updated <time dateTime={pageLastModified["/about"]}>16 November 2026</time></p>
+    <p className="about-updated">Last updated <time dateTime={pageLastModified["/about"]}>22 December 2026</time></p>
     <section className="inner-block"><h2>Who we are</h2><p>Healthplus International is a healthcare workforce development business in Helensburgh, NSW. We recruit, employ and place healthcare workers.</p></section>
     <section className="inner-block" id="business-details" aria-labelledby="business-details-heading">
       <h2 id="business-details-heading">Our business details</h2>
@@ -41,8 +41,19 @@ export default function AboutPage() {
         <p className="buy-nsw-eyebrow">Supplier registration</p>
         <h2 id="buy-nsw-heading">Buy NSW</h2>
         <p>Healthplus International is registered on the buy.nsw Supplier Hub.</p>
-        <a className="buy-nsw-link" href="https://buy.nsw.gov.au/suppliers" target="_blank" rel="noopener noreferrer">Visit the Supplier Hub <span aria-hidden="true">↗</span></a>
+        <a className="buy-nsw-link" href="https://buy.nsw.gov.au/supplier/profile/12466498" target="_blank" rel="noopener noreferrer">View HPI’s supplier profile <span aria-hidden="true">↗</span></a>
       </div>
+    </section>
+    <section className="inner-block" id="public-profiles" aria-labelledby="public-profiles-heading">
+      <h2 id="public-profiles-heading">Where can employers verify HPI’s business identity?</h2>
+      <p>Healthplus International is the public brand of Westminster Green Solutions Pty Ltd, ABN 13 155 901 723, based in Helensburgh, NSW. Our workforce enquiries cover Sydney and regional NSW. These public records and profiles help you identify the business before discussing a workforce arrangement.</p>
+      <ul>
+        <li><a className="inner-link" href={businessRegistration.source} target="_blank" rel="noopener noreferrer">ABN Lookup</a> — Australian business registration details.</li>
+        <li><a className="inner-link" href="https://buy.nsw.gov.au/supplier/profile/12466498" target="_blank" rel="noopener noreferrer">Buy NSW supplier profile</a> — our listing on the NSW Government procurement platform.</li>
+        <li><a className="inner-link" href="https://au.linkedin.com/company/health-plus-international-australia" target="_blank" rel="noopener noreferrer">LinkedIn company profile</a> — company information and workforce updates.</li>
+        <li><a className="inner-link" href="https://www.crunchbase.com/organization/healthplus-international" target="_blank" rel="noopener noreferrer">Crunchbase company profile</a> — an external business directory record.</li>
+      </ul>
+      <p>A listing does not imply government endorsement, an approved contract or guaranteed workforce availability. For current service scope and responsibilities, see our <a className="inner-link" href="/employers">employer information</a> and <a className="inner-link" href="#charter">Service Charter</a>.</p>
     </section>
     <section className="inner-block" id="partners"><h2>Partners</h2><p>We work with the Multicultural Communities Support Centre (MCCSC) to support candidates into healthcare work. The pathway has three steps: HPI, MCCSC, host facility. No visa category or overseas origin is assumed; each person&apos;s work rights and qualifications are verified individually.</p><a className="inner-partner-logo" href="https://mccsc.org.au" aria-label="Multicultural Communities Support Centre Website"><img src="/assets/mccsc-logo-small.webp" alt="Multicultural Communities Support Centre" width="160" height="160" loading="lazy" /></a></section>
   </main>;

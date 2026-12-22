@@ -353,3 +353,23 @@ test('FAQ reflects the current employer and candidate form journeys',async()=>{
   assert.ok(html.includes('<summary>'+name+'</summary>'));
  }
 });
+
+
+test('entity corroboration and related role/guide passages are visible and connected', async()=>{
+ const about=await(await fetchPage('/about')).text();
+ const org=schemas(about).find(d=>d['@id']==='https://healthplusint.com.au/#organization');
+ assert.ok(about.includes('id="public-profiles"'));
+ for(const url of ['https://abr.business.gov.au/ABN/View?abn=13155901723','https://buy.nsw.gov.au/supplier/profile/12466498','https://www.crunchbase.com/organization/healthplus-international']){
+  assert.ok(org.sameAs.includes(url),url);assert.ok(about.includes(`href="${url}"`),url);
+ }
+ const roleHtml=await(await fetchPage('/roles')).text();
+ const page=schemas(roleHtml).find(d=>d['@type']==='CollectionPage');
+ assert.equal(page.mainEntity.itemListElement.length,7);
+ for(const role of page.mainEntity.itemListElement)assert.ok(roleHtml.includes(`id="${new URL(role.url).hash.slice(1)}"`),role.url);
+ assert.ok(roleHtml.includes('id="choosing-nursing-and-care-roles"'));
+ for(const route of routes.filter(r=>r.startsWith('/blog/'))){
+  const html=await(await fetchPage(route)).text(),webpage=schemas(html).find(d=>d['@type']==='WebPage');
+  assert.equal(webpage.relatedLink.length,2,route);
+  for(const url of webpage.relatedLink){const path=new URL(url).pathname;assert.ok(routes.includes(path)&&path!==route,path);assert.ok(html.includes(`href="${path}"`),path);}
+ }
+});

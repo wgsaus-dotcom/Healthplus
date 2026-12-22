@@ -113,6 +113,8 @@ const structuredData = {
         "https://www.instagram.com/healthplusint/",
         "https://www.facebook.com/people/Healthplus-International/61596067787946/",
         "https://buy.nsw.gov.au/supplier/profile/12466498",
+        businessRegistration.source,
+        "https://www.crunchbase.com/organization/healthplus-international",
       ],
       knowsAbout: [
         "Registered nurses",
