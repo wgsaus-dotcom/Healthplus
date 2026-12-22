@@ -1,6 +1,7 @@
 import { posts } from "./blog/posts";
 import { seoPages, siteUrl, pageLastModified } from "./seo-pages";
 import { leadership } from "./business-profile";
+import { roles } from "./simplified-content";
 
 export default function PageSeo({ path }: { path: string }) {
   const page = seoPages[path];
@@ -19,6 +20,17 @@ export default function PageSeo({ path }: { path: string }) {
       itemListElement: posts.map((post, index) => ({
         "@type": "ListItem", position: index + 1,
         name: post.title, url: `${siteUrl}/blog/${post.slug}`,
+      })),
+    };
+  }
+  if (path === "/roles") {
+    const roleList = [{ slug: "enrolled-nurses", name: "Enrolled Nurses" }, { slug: "doctors", name: "Doctors" }, ...roles];
+    graph[0].mainEntity = {
+      "@type": "ItemList",
+      "@id": `${url}#role-list`,
+      name: "Healthcare role guide",
+      itemListElement: roleList.map((role, index) => ({
+        "@type": "ListItem", position: index + 1, name: role.slug === "allied-health" ? "Selected Allied Health Placements" : role.name, url: `${url}#${role.slug}`,
       })),
     };
   }
