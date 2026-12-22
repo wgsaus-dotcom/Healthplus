@@ -44,22 +44,53 @@
       window.gtag('event', 'employer_request_confirmed', { send_to: ID });
     } catch (_) { /* Tracking must not affect the enquiry. */ }
   });
+  // Keep referral attribution useful without exposing referring paths, search
+  // terms, fragments, credentials or private HPI/staff hostnames. This runs
+  // only after consent; nothing about the visitor's source is persisted here.
+  function safeReferrer() {
+    try {
+      var source = new URL(document.referrer);
+      if (!/^https?:$/.test(source.protocol) || source.username || source.password ||
+          !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(source.hostname) ||
+          /\.(local|internal|localhost|test|invalid|example)$/i.test(source.hostname)) return '';
+      if (source.hostname.endsWith('.healthplusint.com.au') && source.hostname !== 'www.healthplusint.com.au') return '';
+      return source.origin + '/';
+    } catch (_) { return ''; }
+  }
+  // Only recognise predefined marketing source/medium labels. Never pass
+  // arbitrary campaign names, identifiers, search terms or click IDs.
+  function safeCampaign() {
+    var params = new URLSearchParams(location.search);
+    var source = (params.get('utm_source') || '').toLowerCase();
+    var medium = (params.get('utm_medium') || '').toLowerCase();
+    var sources = ['google', 'bing', 'facebook', 'instagram', 'linkedin', 'meta', 'mccsc', 'newsletter', 'email', 'whatsapp'];
+    var media = ['organic', 'cpc', 'ppc', 'paid_social', 'social', 'organic_social', 'email', 'referral'];
+    return sources.includes(source) && media.includes(medium) ?
+      { campaign_source: source, campaign_medium: medium } : null;
+  }
+  function consentState(allowed) {
+    return { analytics_storage: allowed ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+  }
   function startAnalytics() {
     if (!production || loaded || !choice || !choice.analytics) return;
     loaded = true;
     window['ga-disable-' + ID] = false;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    window.gtag('consent', 'default', consentState(false));
+    window.gtag('consent', 'update', consentState(true));
     window.gtag('js', new Date());
+    var campaign = safeCampaign();
+    if (campaign) window.gtag('set', campaign);
     window.gtag('config', ID, {
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_expires: 15552000,
       cookie_update: false,
-      // Avoid sending query strings, fragments or external referrer parameters.
+      // Preserve the referring website's origin, never its URL parameters.
+      // The landing URL sent to GA still excludes query strings and fragments.
       page_location: location.origin + location.pathname,
-      page_referrer: ''
+      page_referrer: safeReferrer()
     });
     var tag = document.createElement('script');
     tag.async = true;
@@ -154,6 +185,7 @@
     var optInReplay = !!(choice && choice.replay);
     if (!optInAnalytics) {
       window['ga-disable-' + ID] = true;
+      if (loaded && typeof window.gtag === 'function') window.gtag('consent', 'update', consentState(false));
       clearCookies(/^_ga(?:_|$)|^_gid$|^_gat(?:_|$)/);
     }
     if (!optInReplay) {
