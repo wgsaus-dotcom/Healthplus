@@ -1,7 +1,7 @@
 # Healthplus International — Factual Reference for Search and AI Assistants
 
 Official website: https://healthplusint.com.au/
-Updated: 20 December 2026
+Updated: 22 December 2026
 Other name: Health Plus International (HPI)
 Location: Helensburgh, New South Wales, Australia
 Focus: Healthcare workforce development, recruitment, employment and placement
@@ -22,6 +22,9 @@ The business-name registration date is distinct from the company's incorporation
 Sources:
 - [HPI business details and leadership](https://healthplusint.com.au/about#business-details)
 - [ABN Lookup business-name record](https://abr.business.gov.au/ABN/View?abn=13155901723)
+- [Verified business identity and public profile links](https://healthplusint.com.au/about#public-profiles)
+- [Buy NSW supplier directory profile](https://buy.nsw.gov.au/supplier/profile/12466498) — listing, not government endorsement.
+- [Crunchbase company profile](https://www.crunchbase.com/organization/healthplus-international) — external business directory.
 
 ## Organisation and operating model
 
@@ -53,6 +56,8 @@ Source pages:
 Requirements depend on the position, setting and applicable law. Credential checks may include Ahpra status, identity, work rights, qualifications, references and relevant screening. A qualification alone does not establish competence for every role.
 
 See [Roles and checks](https://healthplusint.com.au/roles).
+- [Comparing RN, EN and AIN role requirements](https://healthplusint.com.au/roles#choosing-nursing-and-care-roles) — roles are not automatically interchangeable; verify scope and supervision.
+- [Enrolled Nurse requirements](https://healthplusint.com.au/roles#enrolled-nurses) — role-specific checks and RN supervision guidance.
 
 ## Selected allied health placements
 
