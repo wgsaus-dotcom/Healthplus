@@ -19,7 +19,7 @@ function page(stored, hostname='healthplusint.com.au', brokenStorage=false, {pat
 }
 const stored=(analytics,time=Date.now())=>JSON.stringify({version:1,analytics,time});
 test('new visitors never load Google, and legacy analytics cookies are removed',()=>{const p=page();assert.equal(p.inserted.length,0);assert.equal(p.nodes[0].hidden,false);assert.ok(p.deletes.length);assert.ok(p.deletes.every(x=>!x.startsWith('necessary=')));});
-test('accept loads once and rejects advertising consent',()=>{const p=page();p.window.HPIConsent.save(true);p.window.HPIConsent.save(true);p.rerun();assert.equal(p.inserted.length,2);assert.equal(JSON.parse(p.value).analytics,true);assert.equal(p.window.dataLayer[0][2].ad_storage,'denied');assert.equal(p.window.dataLayer[2][2].allow_google_signals,false);});
+test('accept loads once and rejects advertising consent',()=>{const p=page();p.window.HPIConsent.save(true);p.window.HPIConsent.save(true);p.rerun();assert.equal(p.inserted.length,2);assert.equal(JSON.parse(p.value).analytics,true);assert.equal(p.window.dataLayer[0][2].ad_storage,'denied');assert.equal(p.window.dataLayer[0][2].analytics_storage,'denied');assert.equal(p.window.dataLayer[1][2].analytics_storage,'granted');assert.equal(p.window.dataLayer.find(c=>c[0]==='config')[2].allow_google_signals,false);});
 test('reject persists and never downloads analytics',()=>{const p=page();p.window.HPIConsent.save(false);assert.equal(p.inserted.length,0);assert.equal(page(p.value).inserted.length,0);assert.equal(p.nodes[0].hidden,true);});
 test('saved acceptance runs but expired, malformed, future or unknown choices fail closed',()=>{assert.equal(page(stored(true)).inserted.length,2);for(const s of ['bad','null',stored(true,0),stored(true,Date.now()+86400000),'{"version":9,"analytics":true}']){const p=page(s);assert.equal(p.inserted.length,0);assert.equal(p.nodes[0].hidden,false)}});
 test('withdrawal disables analytics, clears cookies and reloads to remove listeners',()=>{const p=page(stored(true));p.window.HPIConsent.save(false);assert.equal(p.window['ga-disable-G-EZVR5R6CX8'],true);assert.equal(p.reloads,1);assert.equal(page(p.value).inserted.length,0)});
@@ -159,4 +159,37 @@ test('additional public information pages record only after replay consent',()=>
   assert.equal(hasClarity(page(null,'healthplusint.com.au',false,{pathname})),false);
   assert.equal(hasClarity(page(JSON.stringify(replayChoice),'healthplusint.com.au',false,{pathname,hasForm:true})),false);
  }
+});
+
+const gaConfig = p => p.window.dataLayer.find(c=>c[0]==='config')[2];
+test('organic source is preserved only after analytics permission; URL data is minimised',()=>{
+ const p=page(null,'healthplusint.com.au',false,{pathname:'/employers',search:'?email=private%40example.com',hash:'#private',referrer:'https://www.google.com.au/search?q=private#private'});
+ assert.equal(p.inserted.length,0); assert.equal(p.window.dataLayer,undefined);
+ p.window.HPIConsent.save(true,false);
+ assert.equal(gaConfig(p).page_referrer,'https://www.google.com.au/');
+ assert.equal(gaConfig(p).page_location,'https://healthplusint.com.au/employers');
+ assert.equal(p.window.dataLayer.filter(c=>c[0]==='config').length,1);
+ assert.ok(!JSON.stringify(p.window.dataLayer).includes('private'));
+});
+test('missing and private referrers do not invent attribution',()=>{
+ for (const referrer of ['', 'https://staff.healthplusint.com.au/crm','http://localhost:3000/','https://192.168.0.1/','file:///private/path','https://user:secret@example.com/','https://server.internal/']){
+  const p=page(stored(true),'healthplusint.com.au',false,{referrer});
+  assert.equal(gaConfig(p).page_referrer,'',referrer);
+ }
+ const p=page(stored(true),'healthplusint.com.au',false,{referrer:'https://www.bing.com/search?q=care'});
+ assert.equal(gaConfig(p).page_referrer,'https://www.bing.com/');
+});
+test('only predefined campaign source and medium labels survive analytics sanitisation',()=>{
+ const p=page(stored(true),'healthplusint.com.au',false,{search:'?utm_source=facebook&utm_medium=paid_social&utm_campaign=private-name&utm_term=private-email&gclid=private'});
+ const campaign=p.window.dataLayer.find(c=>c[0]==='set')[1];
+ assert.equal(campaign.campaign_source,'facebook'); assert.equal(campaign.campaign_medium,'paid_social');
+ assert.ok(!JSON.stringify(p.window.dataLayer).includes('private'));
+ for(const search of ['?utm_source=someone%40example.com&utm_medium=email','?utm_source=google&utm_medium=private','?utm_source=google','?gclid=private']) {
+  const bad=page(stored(true),'healthplusint.com.au',false,{search});
+  assert.equal(bad.window.dataLayer.some(c=>c[0]==='set'),false);
+ }
+});
+test('withdrawal queues denied consent and leaves no further tracking until reload',()=>{
+ const p=page(stored(true)); p.window.HPIConsent.save(false,false);
+ const last=p.window.dataLayer.at(-1); assert.equal(last[0],'consent');assert.equal(last[1],'update');assert.equal(last[2].analytics_storage,'denied');assert.equal(p.reloads,1);
 });
