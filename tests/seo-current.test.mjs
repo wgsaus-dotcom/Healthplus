@@ -401,3 +401,21 @@ test('research-led staffing clusters lead to the correct employer and candidate 
  const faq=schemas(await(await fetchPage('/faq')).text()).find(d=>d['@type']==='FAQPage');
  assert.ok(faq.mainEntity.some(q=>q.name==='Can HPI assess community and in-home support worker staffing?'&&q.acceptedAnswer.text.includes('does not deliver NDIS services')));
 });
+
+
+test('Orange and Central West procurement evidence is connected to regional and aged care pages', async()=>{
+ const route='/healthcare-staffing-orange-nsw';
+ const html=await(await fetchPage(route)).text();
+ assert.match(html,/Healthcare Staffing in Orange and Central West NSW/);
+ assert.ok(html.includes('id="orange-provider-checks"'));
+ for(const href of ['https://abr.business.gov.au/ABN/View?abn=13155901723','https://buy.nsw.gov.au/supplier/profile/12466498','https://www.health.gov.au/our-work/residential-aged-care/responsibilities-of-providers','/about#charter','/employers#request']){
+  assert.ok(html.includes('href="'+href+'"'),href);
+ }
+ assert.ok(html.includes('not a guarantee of eligibility'));
+ const service=schemas(html).find(d=>d['@id']==='https://healthplusint.com.au'+route+'#service');
+ assert.equal(service.provider['@id'],'https://healthplusint.com.au/#organization');
+ assert.equal(service.areaServed.name,'Orange');
+ for(const path of ['/aged-care-workforce-nsw','/regional-nsw-healthcare-workforce']){
+  assert.ok((await(await fetchPage(path)).text()).includes('href="'+route+'#orange-provider-checks"'),path);
+ }
+});

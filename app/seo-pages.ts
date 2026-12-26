@@ -57,8 +57,8 @@ export const seoPages: Record<string, { label: string; title: string; descriptio
   },
   "/healthcare-staffing-orange-nsw": {
     label: "Orange NSW",
-    title: "Healthcare Staffing & Nursing Recruitment Orange NSW",
-    description: "Request nurses, aged care workers and community support workers in Orange, NSW. HPI coordinates recruitment, role-specific checks and placement planning."
+    title: "Healthcare Staffing Orange & Central West NSW",
+    description: "Request RN, EN, AIN, aged care and community support staffing in Orange and Central West NSW. HPI assesses each roster, role check and placement."
   },
   "/privacy": {
     "label": "Privacy Policy",
