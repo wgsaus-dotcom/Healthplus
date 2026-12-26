@@ -373,3 +373,11 @@ test('entity corroboration and related role/guide passages are visible and conne
   for(const url of webpage.relatedLink){const path=new URL(url).pathname;assert.ok(routes.includes(path)&&path!==route,path);assert.ok(html.includes(`href="${path}"`),path);}
  }
 });
+
+test('homepage search metadata uses the complete brand and makes employer and worker pathways clear',async()=>{
+ const html=await(await fetchPage('/')).text();
+ assert.match(html,/<title>Healthplus International \| NSW Healthcare Staffing<\/title>/);
+ assert.match(html,/<meta name="description" content="Healthplus International recruits and places nurses, aged care and support workers in Sydney and regional NSW\. Request staff or register for healthcare work\."/);
+ assert.match(html,/href="\/employers#request"/);
+ assert.match(html,/href="\/work-with-us#apply"/);
+});
