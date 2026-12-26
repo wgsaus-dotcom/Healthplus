@@ -91,6 +91,9 @@ export default function WorkerApplicationForm({ initialRole = "", initialRegion 
       // The confirmation replaces the form. Do not let a file-input reset turn a
       // successful server submission into a browser error on mobile.
       setState({ status: "success", reference });
+      // This signal contains no applicant data and is emitted only after the
+      // server confirms receipt. Analytics enforces optional-cookie consent.
+      window.dispatchEvent(new Event("hpi:candidate-application-confirmed"));
     } catch (error) {
       setState({
         status: "error",
