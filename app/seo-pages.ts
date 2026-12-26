@@ -7,8 +7,8 @@ export const seoPages: Record<string, { label: string; title: string; descriptio
   ...Object.fromEntries(posts.map(post => [`/blog/${post.slug}`, { label: post.title, title: post.seoTitle, description: post.description }])),
   "/": {
     "label": "Home",
-    "title": "Healthcare Workforce Development NSW | Healthplus",
-    "description": "HPI recruits and places nurses, aged care workers and support workers in Sydney and regional NSW. Request staff or register for work."
+    "title": "Healthplus International | NSW Healthcare Staffing",
+    "description": "Healthplus International recruits and places nurses, aged care and support workers in Sydney and regional NSW. Request staff or register for healthcare work."
   },
   "/employers": {
     "label": "Employers",
@@ -71,7 +71,7 @@ export const seoPages: Record<string, { label: string; title: string; descriptio
 // Change only affected entries when those pages change, never on every build.
 export const pageLastModified: Record<string, string> = {
   "/healthcare-staffing-orange-nsw": "2026-11-28",
-  "/": "2026-11-27",
+  "/": "2026-12-26",
   "/employers": "2026-12-23",
   "/work-with-us": "2026-11-27",
   "/roles": "2026-12-22",
