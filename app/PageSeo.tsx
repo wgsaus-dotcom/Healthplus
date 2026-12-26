@@ -51,7 +51,7 @@ export default function PageSeo({ path }: { path: string }) {
     graph[0].mainEntity = { "@id": serviceId };
     graph.push({
       "@type": "Service", "@id": serviceId, url,
-      name: orange ? "Healthcare staffing and recruitment in Orange NSW" : agedCare ? "Aged care staffing for NSW facilities" : path === "/regional-nsw-healthcare-workforce" ? "Healthcare recruitment in regional NSW" : workforceService ? "Healthcare workforce development and staffing in NSW" : "Ahpra registration administrative support for internationally qualified nurses",
+      name: orange ? "Healthcare staffing and recruitment in Orange NSW" : agedCare ? "Aged care staffing for NSW facilities" : path === "/regional-nsw-healthcare-workforce" ? "Healthcare staffing and nursing recruitment in regional NSW" : workforceService ? "Healthcare workforce development and staffing in NSW" : "Ahpra registration administrative support for internationally qualified nurses",
       description: page.description,
       provider: { "@id": `${siteUrl}/#organization` },
       ...(workforceService ? { areaServed: orange ? { "@type": "City", name: "Orange", containedInPlace: { "@type": "State", name: "New South Wales" } } : { "@type": "State", name: "New South Wales" } } : {}),

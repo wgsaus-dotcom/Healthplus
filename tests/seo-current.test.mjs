@@ -38,7 +38,7 @@ test('unknown public URLs return 404',async()=>{assert.equal((await fetchPage('/
 
 test('regional landing page includes pathway, region links, working CTAs and licensed image', async()=>{
  const html=await(await fetchPage('/regional-nsw-healthcare-workforce')).text();
- assert.match(html,/Delivering Dedicated Healthcare Professionals to Regional NSW/);
+ assert.match(html,/Healthcare Staffing and Nursing Recruitment in Regional NSW/);
  assert.match(html,/href="https:\/\/mccsc.org.au"/);
  assert.match(html,/href="\/employers#request"/);
  assert.match(html,/href="\/work-with-us#apply"/);
@@ -52,7 +52,7 @@ test('regional SEO follows Healthcare Workers hierarchy and uses the regional so
  const breadcrumb=schemas(html).find(d=>d['@type']==='BreadcrumbList');
  assert.deepEqual(breadcrumb.itemListElement.map(i=>[i.position,i.item]),[[1,'https://healthplusint.com.au/'],[2,'https://healthplusint.com.au/work-with-us'],[3,'https://healthplusint.com.au/regional-nsw-healthcare-workforce']]);
  assert.match(html,/<meta property="og:image" content="https:\/\/healthplusint.com.au\/assets\/regions\/murrumbidgee.webp"/);
- assert.match(html,/<title>Healthcare Recruitment in Regional NSW \| Healthplus<\/title>/);
+ assert.match(html,/<title>Regional NSW Healthcare Staffing &amp; Nursing Recruitment \| Healthplus<\/title>/);
 });
 
 test('worker metadata explains resume-first recruitment while visible sponsorship stays conditional', async()=>{
@@ -380,4 +380,24 @@ test('homepage search metadata uses the complete brand and makes employer and wo
  assert.match(html,/<meta name="description" content="Healthplus International recruits and places nurses, aged care and support workers in Sydney and regional NSW\. Request staff or register for healthcare work\."/);
  assert.match(html,/href="\/employers#request"/);
  assert.match(html,/href="\/work-with-us#apply"/);
+});
+
+test('research-led staffing clusters lead to the correct employer and candidate pathways', async()=>{
+ const pages=[
+  ['/employers','Community and in-home support worker staffing','/employers?role=support-workers#request'],
+  ['/aged-care-workforce-nsw','Aged care workforce solutions for different staffing needs','/employers?role=aged-care-workers#request'],
+  ['/regional-nsw-healthcare-workforce','Healthcare Staffing and Nursing Recruitment in Regional NSW','/aged-care-workforce-nsw'],
+  ['/healthcare-staffing-orange-nsw','Registered Nurse and Enrolled Nurse recruitment in Orange','/employers?role=registered-nurses#request'],
+  ['/blog/nursing-registration-australia-overseas-nurses','Nursing registration in Australia for overseas nurses','/ahpra-registration-support']
+ ];
+ for(const [route, heading, href] of pages){
+  const html=await(await fetchPage(route)).text();
+  assert.ok(html.includes(heading),route);
+  assert.ok(html.includes('href="'+href+'"'),route);
+  assert.ok(html.includes('rel="canonical" href="https://healthplusint.com.au'+route+'"'),route);
+ }
+ const regional=await(await fetchPage('/regional-nsw-healthcare-workforce')).text();
+ assert.ok(regional.includes('href="/work-with-us#apply"'));
+ const faq=schemas(await(await fetchPage('/faq')).text()).find(d=>d['@type']==='FAQPage');
+ assert.ok(faq.mainEntity.some(q=>q.name==='Can HPI assess community and in-home support worker staffing?'&&q.acceptedAnswer.text.includes('does not deliver NDIS services')));
 });

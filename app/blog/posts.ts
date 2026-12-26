@@ -152,9 +152,9 @@ export const posts = [
   },
   {
     "slug": "nursing-registration-australia-overseas-nurses",
-    "title": "How to register as a nurse in Australia",
+    "title": "Nursing registration in Australia for overseas nurses",
     "category": "Nursing registration",
-    "description": "How overseas nurses register in Australia: choose an Ahpra pathway, prepare documents and plan your next steps using official NMBA guidance.",
+    "description": "Qualified overseas nurse? Learn how Australian nursing registration works, what documents to organise and where to check the official Ahpra and NMBA requirements.",
     "intro": "To register as a nurse in Australia, identify the application route for your qualification and registration history, meet the applicable NMBA standards and complete the assessment and application steps required by Ahpra. This guide helps overseas nurses organise those steps before planning employment in NSW.",
     "sections": [
       [
@@ -218,12 +218,12 @@ export const posts = [
     ],
     "cta": "Explore HPI registration support",
     "href": "/ahpra-registration-support",
-    "seoTitle": "How to Register as a Nurse in Australia",
+    "seoTitle": "Nursing Registration in Australia for Overseas Nurses",
     "published": "2026-11-08",
     "publishedLabel": "8 November 2026",
     "sourcesChecked": "16 November 2026",
-    "modified": "2026-11-16",
-    "modifiedLabel": "16 November 2026"
+    "modified": "2026-12-26",
+    "modifiedLabel": "26 December 2026"
   },
   {
     "slug": "life-in-rural-australia-healthcare-workers",

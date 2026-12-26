@@ -47,8 +47,8 @@ export const seoPages: Record<string, { label: string; title: string; descriptio
   },
   "/regional-nsw-healthcare-workforce": {
     label: "Regional NSW",
-    title: "Healthcare Recruitment in Regional NSW",
-    description: "Regional NSW workforce support for hospitals, aged care and community services. Plan a placement or register for regional work."
+    title: "Regional NSW Healthcare Staffing & Nursing Recruitment",
+    description: "Request nursing, aged care or community healthcare workers for regional NSW facilities. Discuss your roster, location, role checks and placement requirements."
   },
   "/aged-care-workforce-nsw": {
     label: "Aged Care Workforce",
@@ -70,22 +70,22 @@ export const seoPages: Record<string, { label: string; title: string; descriptio
 // Dates of meaningful page content or search-metadata updates, in Sydney time.
 // Change only affected entries when those pages change, never on every build.
 export const pageLastModified: Record<string, string> = {
-  "/healthcare-staffing-orange-nsw": "2026-11-28",
+  "/healthcare-staffing-orange-nsw": "2026-12-26",
   "/": "2026-12-26",
-  "/employers": "2026-12-23",
+  "/employers": "2026-12-26",
   "/work-with-us": "2026-11-27",
   "/roles": "2026-12-22",
   "/about": "2026-12-22",
   "/why-hpi": "2026-11-13",
-  "/faq": "2026-11-27",
+  "/faq": "2026-12-26",
   "/ahpra-registration-support": "2026-11-27",
-  "/regional-nsw-healthcare-workforce": "2026-12-20",
-  "/aged-care-workforce-nsw": "2026-12-20",
+  "/regional-nsw-healthcare-workforce": "2026-12-26",
+  "/aged-care-workforce-nsw": "2026-12-26",
   "/blog": "2026-11-27",
   "/blog/regional-healthcare-staffing-brief-nsw": "2026-12-20",
   "/blog/regional-healthcare-first-shift-onboarding": "2026-11-27",
   "/blog/aged-care-staffing-checklist-nsw": "2026-12-20",
-  "/blog/nursing-registration-australia-overseas-nurses": "2026-11-16",
+  "/blog/nursing-registration-australia-overseas-nurses": "2026-12-26",
   "/blog/life-in-rural-australia-healthcare-workers": "2026-11-13",
   "/blog/first-regional-nursing-job-checklist": "2026-11-13",
   "/privacy": "2026-11-12",
