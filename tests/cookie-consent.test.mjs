@@ -193,3 +193,62 @@ test('withdrawal queues denied consent and leaves no further tracking until relo
  const p=page(stored(true)); p.window.HPIConsent.save(false,false);
  const last=p.window.dataLayer.at(-1); assert.equal(last[0],'consent');assert.equal(last[1],'update');assert.equal(last[2].analytics_storage,'denied');assert.equal(p.reloads,1);
 });
+
+const outcomes = p => Array.from(p.window.dataLayer || []).filter(c => c[0] === 'event');
+test('confirmed candidate and employer outcomes use only consented correct routes',()=>{
+ for (const [pathname,signal,name] of [
+  ['/work-with-us','hpi:candidate-application-confirmed','candidate_application_confirmed'],
+  ['/employers','hpi:employer-request-confirmed','employer_request_confirmed']
+ ]) {
+  const p=page(null,'healthplusint.com.au',false,{pathname});
+  p.events[signal]({detail:{private:'private@example.com'}});
+  assert.equal(outcomes(p).length,0);
+  p.window.HPIConsent.save(true,false);
+  p.events[signal]({detail:{private:'private@example.com'}});
+  assert.equal(outcomes(p).length,1);
+  assert.equal(outcomes(p)[0][1],name);
+  assert.equal(JSON.stringify(outcomes(p)[0][2]),'{"send_to":"G-EZVR5R6CX8"}');
+  p.window.HPIConsent.save(false,false);
+  p.events[signal]();
+  assert.equal(outcomes(p).length,1);
+  const wrong=page(stored(true),'healthplusint.com.au',false,{pathname:'/'});
+  wrong.events[signal]();
+  assert.equal(outcomes(wrong).length,0);
+  const preview=page(stored(true),'preview.workers.dev',false,{pathname});
+  preview.events[signal]();
+  assert.equal(outcomes(preview).length,0);
+ }
+});
+function clickLink(p,href) {
+ const anchor={getAttribute:()=>href};
+ p.events.click({target:{closest:selector=>selector==='a[href]'?anchor:null}});
+}
+test('HPI contact clicks are opt-in and never forward link query or registration details',()=>{
+ const p=page(null,'healthplusint.com.au',false,{pathname:'/work-with-us'});
+ clickLink(p,'https://wa.me/61411459755?text=private-reference');
+ assert.equal(outcomes(p).length,0);
+ p.window.HPIConsent.save(true,false);
+ for(const href of ['tel:+61411459755','mailto:info@healthplusint.com.au?subject=private','https://wa.me/61411459755?text=private-reference']) clickLink(p,href);
+ assert.deepEqual(outcomes(p).map(c=>c[1]),['phone_click','email_click','whatsapp_click']);
+ for(const href of ['https://wa.me/123456','mailto:other@example.com','https://not-hpi.example/','tel:+123456']) clickLink(p,href);
+ assert.equal(outcomes(p).length,3);
+ assert.ok(!JSON.stringify(outcomes(p)).includes('private'));
+ p.window.HPIConsent.save(false,false);
+ clickLink(p,'tel:+61411459755');
+ assert.equal(outcomes(p).length,3);
+});
+test('AHPRA contact clicks are distinct contact intent, not confirmed enquiries',()=>{
+ const p=page(stored(true),'healthplusint.com.au',false,{pathname:'/ahpra-registration-support'});
+ clickLink(p,'mailto:info@healthplusint.com.au?subject=Ahpra%20Registration%20Support%20Enquiry');
+ assert.equal(outcomes(p).length,1);
+ assert.equal(outcomes(p)[0][1],'ahpra_contact_click');
+ assert.equal(JSON.stringify(outcomes(p)[0][2]),'{"send_to":"G-EZVR5R6CX8","contact_method":"email"}');
+});
+test('candidate confirmation signal follows server-confirmed registration and contains no detail',()=>{
+ const form=readFileSync('app/WorkerApplicationForm.tsx','utf8');
+ const confirmed=form.indexOf('const reference = await readRegistrationResponse(response);');
+ const signal=form.indexOf('window.dispatchEvent(new Event("hpi:candidate-application-confirmed"));');
+ assert.ok(confirmed>=0 && signal>confirmed);
+ assert.ok(signal<form.indexOf('} catch (error) {',confirmed));
+ assert.equal(form.match(/hpi:candidate-application-confirmed/g).length,1);
+});
