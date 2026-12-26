@@ -36,14 +36,44 @@
       });
     });
   }
-  window.addEventListener('hpi:employer-request-confirmed', function () {
+  // Count confirmed business outcomes only after a successful server response.
+  // Never forward a submission reference, form contents, or uploaded file details.
+  function canTrack() {
     var current = readChoice();
-    if (!production || !loaded || !choice || !choice.analytics || !current || !current.analytics ||
-        !/^\/employers\/?$/.test(location.pathname) || typeof window.gtag !== 'function') return;
+    return production && loaded && choice && choice.analytics && current && current.analytics &&
+      typeof window.gtag === 'function';
+  }
+  function trackOutcome(name, method) {
+    if (!canTrack()) return;
     try {
-      window.gtag('event', 'employer_request_confirmed', { send_to: ID });
-    } catch (_) { /* Tracking must not affect the enquiry. */ }
+      var params = { send_to: ID };
+      if (method) params.contact_method = method;
+      window.gtag('event', name, params);
+    } catch (_) { /* Tracking must never affect an enquiry or navigation. */ }
+  }
+  window.addEventListener('hpi:employer-request-confirmed', function () {
+    if (/^\/employers\/?$/.test(location.pathname)) trackOutcome('employer_request_confirmed');
   });
+  window.addEventListener('hpi:candidate-application-confirmed', function () {
+    if (/^\/work-with-us\/?$/.test(location.pathname)) trackOutcome('candidate_application_confirmed');
+  });
+  function trackContactClick(event) {
+    if (!canTrack() || !event.target || typeof event.target.closest !== 'function') return;
+    var link = event.target.closest('a[href]');
+    if (!link) return;
+    // Identify only published HPI contact destinations. Ignore arbitrary links and
+    // omit the destination, subject, message, query, fragment and registration reference.
+    var href = link.getAttribute('href') || '', method;
+    if (/^tel:\+61411459755$/i.test(href)) method = 'phone';
+    else if (/^mailto:info@healthplusint\.com\.au(?:\?|$)/i.test(href)) method = 'email';
+    else if (/^https:\/\/wa\.me\/61411459755(?:\?|$)/i.test(href)) method = 'whatsapp';
+    if (!method) return;
+    if (/^\/ahpra-registration-support\/?$/.test(location.pathname)) {
+      trackOutcome('ahpra_contact_click', method);
+    } else {
+      trackOutcome(method + '_click');
+    }
+  }
   // Keep referral attribution useful without exposing referring paths, search
   // terms, fragments, credentials or private HPI/staff hostnames. This runs
   // only after consent; nothing about the visitor's source is persisted here.
@@ -227,6 +257,7 @@
     document.body.appendChild(banner);
     document.body.appendChild(dialog);
     document.addEventListener('click', function (event) {
+      trackContactClick(event);
       var target = event.target.closest('[data-choice], [data-cookie-settings]');
       if (!target) return;
       if (target.hasAttribute('data-cookie-settings')) { event.preventDefault(); preferences(); return; }
